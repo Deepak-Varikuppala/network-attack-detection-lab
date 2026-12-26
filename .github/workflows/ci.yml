@@ -25,8 +25,8 @@ jobs:
         run: cd evidence && sha256sum -c SHA256SUMS
       - name: Rule fires on the flood and not on the baseline
         run: |
-          f=$(bash detection/run_detection.sh evidence/syn_flood.pcap | grep -c 1000001)
-          b=$(bash detection/run_detection.sh evidence/baseline.pcap | grep -c 1000001)
+          f=$(bash detection/run_detection.sh evidence/syn_flood.pcap | grep -c 1000001 || true)
+          b=$(bash detection/run_detection.sh evidence/baseline.pcap | grep -c 1000001 || true)
           echo "flood alerts: $f, baseline alerts: $b"
           test "$f" -gt 0
           test "$b" -eq 0
