@@ -1,0 +1,9 @@
+# Snort rule for the Network Attack and Detection Lab.
+#
+# The SYN flood from attack/syn_flood.py is a burst of TCP SYNs to one port. A single SYN
+# is normal: it opens every TCP connection. What marks the flood is the RATE. In this lab
+# the attack sustained about 85 SYNs per second to port 22, while ordinary use was a handful
+# of connections over the same period. The rule alerts when one destination sees more than
+# 50 SYNs in a second: well above normal traffic, well below the attack. flags:S,12 matches
+# a SYN while ignoring the two reserved bits, and detection_filter applies the rate.
+alert tcp any any -> any 22 (msg:"SYN flood: more than 50 SYNs per second to SSH"; flags:S,12; detection_filter:track by_dst, count 50, seconds 1; sid:1000001; rev:2;)

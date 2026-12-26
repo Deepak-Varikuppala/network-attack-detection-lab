@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: |
+          sudo apt-get update -qq
+          echo 'snort snort/address_range string any' | sudo debconf-set-selections
+          sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y snort python3-scapy
+      - name: Attack script parses
+        run: python3 -c "import ast; ast.parse(open('attack/syn_flood.py').read())"
+      - name: Evidence is intact
+        run: cd evidence && sha256sum -c SHA256SUMS
+      - name: Rule fires on the flood and not on the baseline
+        run: |
+          f=$(bash detection/run_detection.sh evidence/syn_flood.pcap | grep -c 1000001)
+          b=$(bash detection/run_detection.sh evidence/baseline.pcap | grep -c 1000001)
+          echo "flood alerts: $f, baseline alerts: $b"
+          test "$f" -gt 0
+          test "$b" -eq 0
