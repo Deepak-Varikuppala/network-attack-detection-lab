@@ -4,7 +4,8 @@
 
 A small network security lab that runs a TCP SYN flood between two Ubuntu virtual machines,
 detects it with a Snort rule, and analyses the captured traffic. It also covers a TLS 1.3
-handshake and a certificate authority built with OpenSSL. I built it to practise the
+handshake and a certificate authority built with OpenSSL that signs a TLS server certificate
+and an email certificate for signed mail. I built it to practise the
 attack, capture and detection cycle end to end, and the evidence here comes from running it.
 
 The two machines are the Ubuntu servers from my home lab, on `192.168.64.0/24`:
@@ -38,6 +39,11 @@ layer reads TLS 1.2 for middlebox compatibility, and the real version is carried
 supported_versions extension, which is how TLS 1.3 is negotiated. The analysis is in
 [tls/tls13_handshake.md](tls/tls13_handshake.md).
 
+**Signed email.** [tls/email/message_signed.eml](tls/email/message_signed.eml) is a message
+signed with an email certificate from the same CA, using `openssl smime`. It verifies against
+[tls/email/ca.crt](tls/email/ca.crt), and editing the signed text makes the check fail. The
+notes are in [tls/email_signing.md](tls/email_signing.md).
+
 ## Layout
 
 ```
@@ -45,7 +51,7 @@ attack/        the SYN flood (Scapy) and a script that makes ordinary traffic
 detection/     the Snort rule and a runner that reads a capture
 evidence/      the captures, the Snort alerts, and SHA256SUMS
 analysis/      the write up of the flood and its detection
-tls/           an OpenSSL PKI build and the TLS 1.3 handshake analysis
+tls/           an OpenSSL PKI, the TLS 1.3 handshake analysis, and S/MIME signed email
 docs/          the lab setup and a map of the Kerberos message flow
 ```
 
@@ -63,11 +69,12 @@ Capture `tcp port 22` on either host with tcpdump while it runs, then test the r
 bash detection/run_detection.sh evidence/syn_flood.pcap
 ```
 
-Build the PKI and capture a TLS 1.3 handshake:
+Build the PKI, capture a TLS 1.3 handshake, and sign a message:
 
 ```bash
 bash tls/build_pki.sh
 sudo bash tls/capture_tls13.sh
+bash tls/sign_email.sh
 ```
 
 ## Notes

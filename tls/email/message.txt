@@ -1,0 +1,6 @@
+From: deepak@northwind.internal
+To: audit@northwind.internal
+Subject: lab access review signed off
+
+This note is signed with an S/MIME certificate issued by the Northwind Lab CA.
+The signature lets the reader confirm it came from this address and was not changed.
